@@ -2,6 +2,9 @@
 
 A WordPress plugin that shows how a site is hosted and served, from the admin, without server access: server, PHP, OPcache, caches, CDN, database and logs. It also runs live probes that show which server answers each request.
 
+<img width="1380" height="867" alt="image" src="https://github.com/user-attachments/assets/ff8e3104-95bf-4ce6-bef2-e1dee100ba82" />
+
+
 Requires WordPress 5.9 and PHP 7.4. License: GPL-2.0-or-later.
 
 ## Installation
