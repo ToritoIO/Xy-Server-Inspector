@@ -450,9 +450,9 @@ function srvi_render() {
 						<div class="srvi-panel-body">
 							<p><?php esc_html_e( 'Makes PHP read every file from disk again on the server that answers the click. Use it after files were changed outside the WordPress admin. Each click reaches one server; with several, click until each has answered.', 'server-inspector' ); ?></p>
 							<div class="srvi-controls">
-								<button type="button" class="button srvi-button-danger" id="srvi-reset"><?php esc_html_e( 'Clear OPcache…', 'server-inspector' ); ?></button>
+								<button type="button" class="button srvi-button-danger srvi-reset"><?php esc_html_e( 'Clear OPcache…', 'server-inspector' ); ?></button>
 							</div>
-							<ul id="srvi-reset-out" class="srvi-out srvi-plain"></ul>
+							<ul class="srvi-out srvi-plain srvi-reset-out"></ul>
 						</div>
 					</section>
 				</div>
@@ -474,6 +474,17 @@ function srvi_render() {
 						</section>
 						<?php if ( 'cache' === $key ) : ?>
 							<?php srvi_render_leftovers( $report['leftovers'] ); ?>
+						<?php endif; ?>
+						<?php if ( 'opcache' === $key && extension_loaded( 'Zend OPcache' ) ) : ?>
+							<?php srvi_panel_open( __( 'Clear OPcache', 'server-inspector' ) ); ?>
+								<div class="srvi-panel-body">
+									<p><?php esc_html_e( 'Makes PHP read every file from disk again on the server that answers the click. Each click reaches one server; with several, click until each has answered. Reload this page afterwards to see the new state.', 'server-inspector' ); ?></p>
+									<div class="srvi-controls">
+										<button type="button" class="button srvi-button-danger srvi-reset"><?php esc_html_e( 'Clear OPcache…', 'server-inspector' ); ?></button>
+									</div>
+									<ul class="srvi-out srvi-plain srvi-reset-out"></ul>
+								</div>
+							</section>
 						<?php endif; ?>
 					</div>
 				<?php endforeach; ?>

@@ -4,7 +4,7 @@ Tags: server, php, opcache, cache, diagnostics
 Requires at least: 5.9
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,11 @@ The site runs on more than one server or container. Run "Which server answers?" 
 That response didn't come from WordPress with this plugin: a CDN or proxy cache, the web server (a static file or a rewrite rule from an old cache plugin), or a server where this plugin isn't installed.
 
 == Changelog ==
+
+= 1.2.3 =
+* OPcache view: Clear OPcache button below the table (it was only under Live probes).
+* opcache.validate_timestamps: says when the value is set at run time (ini_set in wp-config.php) and which files that leaves unchecked.
+* Outdated file rows show the date of the cached copy; a cached copy without a timestamp is no longer called outdated.
 
 = 1.2.2 =
 * Hidden findings are greyed out.

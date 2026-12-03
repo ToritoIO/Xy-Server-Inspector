@@ -2,9 +2,6 @@
 
 A WordPress plugin that shows how a site is hosted and served, from the admin, without server access: server, PHP, OPcache, caches, CDN, database and logs. It also runs live probes that show which server answers each request.
 
-<img width="1380" height="867" alt="image" src="https://github.com/user-attachments/assets/ff8e3104-95bf-4ce6-bef2-e1dee100ba82" />
-
-
 Requires WordPress 5.9 and PHP 7.4. License: GPL-2.0-or-later.
 
 ## Installation
@@ -36,7 +33,7 @@ The page is under **Tools → Xy Server Inspector** and needs the `manage_option
 
 - *Which server answers?* sends admin-ajax requests and groups them by server and PHP worker. For each server it shows the hash of the theme's `functions.php` and whether OPcache holds an outdated copy.
 - *What do visitors get?* requests URLs without cookies and shows the status code, the server that answered, and the CDN cache status.
-- *Clear OPcache* runs `opcache_reset()` on the server that answers, after a confirmation.
+- *Clear OPcache* runs `opcache_reset()` on the server that answers, after a confirmation. The same button is below the OPcache table.
 
 **Leftover cache files:** lists the folders that deleted cache plugins left in `wp-content` and deletes them after a confirmation. It knows the paths of W3 Total Cache, WP Super Cache, WP Rocket, WP Fastest Cache, Cache Enabler, LiteSpeed Cache, Autoptimize, Breeze, WP-Optimize, Hummingbird, FlyingPress and NitroPack. Files of a plugin that is still installed are not listed.
 

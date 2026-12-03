@@ -435,12 +435,11 @@
 
 	/* ---------- OPcache reset ---------- */
 
-	var reset = $('#srvi-reset');
-	if (reset) {
+	$all('.srvi-reset').forEach(function (reset) {
 		reset.addEventListener('click', async function () {
 			if (!window.confirm(T.confirmReset)) { return; }
 			reset.disabled = true;
-			var out = $('#srvi-reset-out');
+			var out = $('.srvi-reset-out', reset.closest('.srvi-panel-body'));
 			try {
 				var res = await ajax('srvi_opcache_reset');
 				var d = res.j && res.j.data;
@@ -455,5 +454,5 @@
 				reset.disabled = false;
 			}
 		});
-	}
+	});
 })();

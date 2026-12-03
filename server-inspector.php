@@ -3,7 +3,7 @@
  * Plugin Name:       Xy Server Inspector
  * Plugin URI:        https://www.martinaberastegue.com
  * Description:       Shows what runs your WordPress site: server, PHP, OPcache, caches, CDN and proxies, database and logs. Live probes show which server answers each request and what visitors and crawlers get. Tools → Xy Server Inspector.
- * Version:           1.2.2
+ * Version:           1.2.3
  * Requires at least: 5.9
  * Requires PHP:      7.4
  * Author:            Martin Aberastegue
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SRVI_VERSION', '1.2.2' );
+define( 'SRVI_VERSION', '1.2.3' );
 define( 'SRVI_FILE', __FILE__ );
 define( 'SRVI_SLUG', 'server-inspector' );
 
@@ -197,7 +197,7 @@ function srvi_opcache_file_state( $file ) {
 	}
 	$s      = $scripts[ $real ];
 	$cached = isset( $s['timestamp'] ) ? (int) $s['timestamp'] : null;
-	if ( null === $cached ) {
+	if ( null === $cached || 0 === $cached ) {
 		$state = 'cached-no-timestamp';
 	} elseif ( $mtime && $cached !== (int) $mtime ) {
 		$state = 'STALE';
@@ -601,12 +601,15 @@ function srvi_section_opcache() {
 	}
 	$validate = ini_get( 'opcache.validate_timestamps' );
 	$freq     = (int) ini_get( 'opcache.revalidate_freq' );
+	$all      = function_exists( 'ini_get_all' ) ? @ini_get_all( 'zend opcache' ) : false; // phpcs:ignore
+	$v_global = is_array( $all ) && isset( $all['opcache.validate_timestamps']['global_value'] ) ? $all['opcache.validate_timestamps']['global_value'] : $validate;
+	$runtime  = $validate && ! $v_global;
 	$rows[]   = srvi_row( 'opcache.enable', (string) ini_get( 'opcache.enable' ) );
 	$rows[]   = srvi_row(
 		'opcache.validate_timestamps',
-		(string) $validate,
-		$validate ? '' : 'check',
-		$validate ? '' : __( 'Off: PHP never notices changed files. WordPress updates and the theme or plugin editor clear their own files, but anything changed another way (SFTP, deploys, files written by plugins) keeps running the old code until OPcache is reset on every server. What to do: after such a change, use Clear OPcache under Live probes, or ask the host to set opcache.validate_timestamps=1.', 'server-inspector' )
+		$runtime ? sprintf( /* translators: %s: server value */ __( '1 (set at run time; server value %s)', 'server-inspector' ), '' === (string) $v_global ? '0' : (string) $v_global ) : (string) $validate,
+		$validate ? ( $runtime ? 'check' : '' ) : 'check',
+		$validate ? ( $runtime ? __( 'Turned on by code, usually ini_set() in wp-config.php. Files PHP loads before that line (index.php, wp-load.php and wp-config.php itself) are never checked again. What to do: after editing wp-config.php, use Clear OPcache below on every server, or ask the host to set opcache.validate_timestamps=1 in the PHP configuration.', 'server-inspector' ) : '' ) : __( 'Off: PHP never notices changed files. WordPress updates and the theme or plugin editor clear their own files, but anything changed another way (SFTP, deploys, files written by plugins) keeps running the old code until OPcache is reset on every server. What to do: after such a change, use Clear OPcache below, or ask the host to set opcache.validate_timestamps=1.', 'server-inspector' )
 	);
 	$rows[]   = srvi_row( 'opcache.revalidate_freq', (string) $freq, ( $validate && $freq > 60 ) ? 'check' : '', ( $validate && $freq > 2 ) ? sprintf( /* translators: %d: seconds */ __( 'Changed files go live after up to %d seconds.', 'server-inspector' ), $freq ) : '' );
 	foreach ( array( 'opcache.memory_consumption', 'opcache.interned_strings_buffer', 'opcache.max_accelerated_files', 'opcache.file_cache', 'opcache.restrict_api', 'opcache.jit', 'opcache.jit_buffer_size', 'opcache.preload' ) as $k ) {
@@ -650,8 +653,11 @@ function srvi_section_opcache() {
 		if ( ! empty( $s['file_mtime'] ) ) {
 			$txt .= ' · ' . __( 'file changed', 'server-inspector' ) . ' ' . srvi_date( $s['file_mtime'] );
 		}
-		$stale  = 'STALE' === $s['state'];
-		$rows[] = srvi_row( sprintf( /* translators: %s: file */ __( 'OPcache copy of %s', 'server-inspector' ), $label ), $txt, $stale ? 'problem' : '', $stale ? __( 'This server runs an outdated copy of the file. Reset OPcache below.', 'server-inspector' ) : '' );
+		$stale = 'STALE' === $s['state'];
+		if ( $stale && ! empty( $s['cached_mtime'] ) ) {
+			$txt .= ' · ' . __( 'cached copy from', 'server-inspector' ) . ' ' . srvi_date( $s['cached_mtime'] );
+		}
+		$rows[] = srvi_row( sprintf( /* translators: %s: file */ __( 'OPcache copy of %s', 'server-inspector' ), $label ), $txt, $stale ? 'problem' : '', $stale ? __( 'This server runs an outdated copy of the file. What to do: use Clear OPcache below; with several servers, click until each one has answered.', 'server-inspector' ) : '' );
 	}
 	return $rows;
 }
